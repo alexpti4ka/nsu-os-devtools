@@ -1,0 +1,58 @@
+x-node: &node
+  build: .
+  cap_add: [NET_ADMIN]
+
+services:
+  client:
+    <<: *node
+    image: s8-networks-client:local
+    environment:
+      no_proxy: "*"
+      NO_PROXY: "*"
+    volumes:
+      - ./resolv.conf:/etc/resolv.conf:ro
+    networks:
+      classroom:
+        ipv4_address: 172.28.80.10
+    command:
+      - sh
+      - -ec
+      - |
+        ip route replace 172.28.81.0/24 via 172.28.80.2
+        exec tail -f /dev/null
+
+  router:
+    <<: *node
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    networks:
+      classroom:
+        ipv4_address: 172.28.80.2
+      library:
+        ipv4_address: 172.28.81.2
+    command: ["dnsmasq", "--keep-in-foreground", "--no-resolv", "--no-hosts",
+              "--local=/lab.test/", "--address=/catalog.lab.test/172.28.81.20", "--host-record=books.lab.test,172.28.81.20"]
+
+  web:
+    <<: *node
+    networks:
+      library:
+        ipv4_address: 172.28.81.20
+    command:
+      - sh
+      - -ec
+      - |
+        ip route replace 172.28.80.0/24 via 172.28.81.2
+        exec httpd -f -p 8000 -h /srv/www
+
+networks:
+  classroom:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.80.0/24
+  library:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.81.0/24

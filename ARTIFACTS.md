@@ -12,12 +12,13 @@
 | `s3-compile` | Семинар 3 — ДЗ «Компиляция: от исходника до линковки» | `seminar3-build-systems/home_tasks/Компиляция-gcc/Задание.md` | `s3-compile.tar.gz` | `gcc-results/`: warn-*.txt, pipeline.i/s/o, pipeline-run.txt, main.i, main2-*.i, obj/*.o, calc, calc-run.txt, timestamps.txt, link-error-*.txt, answers.txt, session.txt |
 | `s6-filesys` | Семинар 6 — «Файловые системы Linux» | `seminar6-filesystems/Семинар 6. Файловые системы Linux.md` | `s6-filesys-<Фамилия>-<хеш>.tar.gz` | `s6-results/`: task1-links.txt … task11-volume.txt, answers.txt, session.txt |
 | `s7-cicd` | Семинар 7 — «Старт разрешён» | [Сдача семинара 7](seminar7-ci-cd/home_tasks/CI-CD-с-GitHub-Actions/Задание.md) | Одна ссылка на панель GitHub Pages | Позывной Evil Corp, ссылка на запуск с артефактом `mission-report` и ссылка на PR с красным и зелёным запусками |
+| `s8-networks` | Семинар 8 — «Сети в Linux» | [Сдача семинара 8](seminar8-networks/Семинар%208.%20Сети%20в%20Linux.md) | `s8-networks-<Фамилия>-<билет>.tar.gz` | `s8-results/`: именная карточка с группой, ответы и захват `traffic.pcap` с персональным запросом и тремя сетевыми сбоями |
 | `lab1-launcher` | Лабораторная работа 1 — «Сборка и запуск многоконтейнерного приложения на C» | `lab1-multiservice/c-lab-multiservice/README.md` | `lab1-launcher-<Фамилия>-<хеш>.tar.gz` | `lab1-results/`: build/ (libcommon.a, backend, balancer, loadgen), results/ (result.csv), Dockerfile*, compose.yaml, check-output.txt, answers.txt |
 
 ## Как собирается архив
 
 Для заданий, которые сдаются архивом:
-1. Выполняет задание и сохраняет результаты в указанный каталог (`results/`, `os-lab-results/`, `make-results/`, `gcc-results/`, `s6-results/`, `lab1-results/`).
+1. Выполняет задание и сохраняет результаты в указанный каталог (`results/`, `os-lab-results/`, `make-results/`, `gcc-results/`, `s6-results/`, `s8-results/`, `lab1-results/`).
 2. Запускает скрипт `./check.sh` из каталога задания.
 3. Скрипт проверяет состав файлов и, если всё в порядке, собирает архив с именем из таблицы выше.
 4. Студент отправляет архив семинаристу, указав в теме письма алиас и ФИО (например: `s2-coffee — ФИО`).
@@ -31,7 +32,14 @@
 - `s3-makefile.tar.gz` → Семинар 3, Makefile
 - `s3-compile.tar.gz` → Семинар 3, Компиляция
 - `s6-filesys-<Фамилия>-<хеш>.tar.gz` → Семинар 6, Файловые системы
+- `s8-networks-<Фамилия>-<билет>.tar.gz` → Семинар 8, Сети в Linux
 - `lab1-launcher-<Фамилия>-<хеш>.tar.gz` → Лабораторная работа 1, Мультисервисное приложение
 
 Для `s7-cicd` отправьте ссылку с пометкой «Семинар 7». На панели
 должен быть ваш позывной из Evil Corp.
+
+Архив семинара 8 можно перепроверить из каталога `seminar8-networks` командой
+`./check.sh verify путь/к/архиву.tar.gz --student "Фамилия Имя" --group "Группа"`.
+Подставьте имя и группу отправителя. Проверка сопоставит их с карточкой и персональным трафиком и выведет результат. Для чтения пакетов используется Docker. При первой проверке на новой машине скрипт соберёт образ из материалов семинара.
+
+Чтобы проверить группу и найти повторно присланный TCP-сеанс, передайте все архивы одной командой: `./check.sh verify /путь/к/сдачам/s8-networks-*.tar.gz`. При совпадении начальных номеров TCP клиента и сервера проверка укажет оба файла.
