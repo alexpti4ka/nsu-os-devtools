@@ -57,17 +57,17 @@ echo
 echo "[3] Ключевые результаты"
 
 if [ -s gcc-results/warn-gcc.txt ]; then
-    n=$(grep -c 'warning' gcc-results/warn-gcc.txt)
+    n=$(grep -Ec '(warning|предупреждение):' gcc-results/warn-gcc.txt)
     [ "$n" -ge 3 ] && ok "warn-gcc.txt: предупреждений gcc — $n (не меньше 3)" \
         || bad "warn-gcc.txt: предупреждений gcc только $n, ожидалось не меньше 3"
 fi
 if [ -s gcc-results/warn-clang.txt ]; then
-    n=$(grep -c 'warning' gcc-results/warn-clang.txt)
+    n=$(grep -Ec '(warning|предупреждение):' gcc-results/warn-clang.txt)
     [ "$n" -ge 3 ] && ok "warn-clang.txt: предупреждений clang — $n (не меньше 3)" \
         || bad "warn-clang.txt: предупреждений clang только $n, ожидалось не меньше 3"
 fi
 if [ -s gcc-results/warn-werror.txt ]; then
-    grep -q 'error' gcc-results/warn-werror.txt && ok "warn-werror.txt: сборка с -Werror не прошла" \
+    grep -Eq '(error|ошибка):' gcc-results/warn-werror.txt && ok "warn-werror.txt: сборка с -Werror не прошла" \
         || bad "warn-werror.txt: не найдено сообщение об ошибке"
 fi
 
@@ -116,12 +116,12 @@ if [ -s gcc-results/timestamps.txt ]; then
 fi
 
 if [ -s gcc-results/link-error-a.txt ]; then
-    grep -q 'undefined reference' gcc-results/link-error-a.txt && ok "link-error-a.txt: undefined reference" \
-        || bad "link-error-a.txt: не найдено 'undefined reference'"
+    grep -Eq 'undefined reference|неопредел[её]нная ссылка' gcc-results/link-error-a.txt && ok "link-error-a.txt: линковщик не нашёл определение" \
+        || bad "link-error-a.txt: нет сообщения о неопределённой ссылке"
 fi
 if [ -s gcc-results/link-error-b.txt ]; then
-    grep -q 'multiple definition' gcc-results/link-error-b.txt && ok "link-error-b.txt: multiple definition" \
-        || bad "link-error-b.txt: не найдено 'multiple definition'"
+    grep -Eq 'multiple definition|(повторное|множественное) определение' gcc-results/link-error-b.txt && ok "link-error-b.txt: повторное определение" \
+        || bad "link-error-b.txt: нет сообщения о повторном определении"
 fi
 
 if [ -s gcc-results/answers.txt ]; then
