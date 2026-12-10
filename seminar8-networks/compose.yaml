@@ -5,7 +5,7 @@ x-node: &node
 services:
   client:
     <<: *node
-    image: s8-networks-client:local
+    image: s8-networks-client:v2
     environment:
       no_proxy: "*"
       NO_PROXY: "*"
