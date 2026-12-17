@@ -55,7 +55,7 @@ declare -A EXPECTED=(
     ["apps/balancer/router.c"]="6d0df298edd3c4bf0bfd453af95953ce12fab9bae198c8dff3d2186b895cdc8b"
     ["apps/loadgen/main.c"]="27345e87a05c5bae76c33799ffdaddd4e0be5285d4585f0fdcfe7146abbc117d"
     ["apps/loadgen/stats.c"]="0d27ebdca577b553d0e709c11ef817e05834e5835a420defbafd87237d6c36ba"
-    ["apps/backend/handler.h"]="62b128b28b88f35ef768a69fa8974fdd8bc21978e30861a90dca0d806614f312e6c6"
+    ["apps/backend/handler.h"]="62b128b28b88f35ef768a69fa8974fdd8bc21978e30862d5b580584398e88985"
     ["apps/balancer/router.h"]="5598667192949942a3380b990061f85599218ce590fdd2fa5197a53890ebc53c"
     ["apps/loadgen/stats.h"]="89ed9008d922da6d27b74560de1eaa9b8dd6beef102b222ce76cebba74c6d741"
 )

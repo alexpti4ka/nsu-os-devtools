@@ -20,6 +20,13 @@ esac
 trap 'rm -rf -- "$work"' EXIT
 
 die() { echo "$*" >&2; exit 1; }
+step_failed() {
+    local status=$1 action=$2 hint=$3
+    if ((status == 124)); then
+        die "$action: истекло время ожидания. $hint"
+    fi
+    die "$action: ошибка (код $status). $hint"
+}
 usage() {
     echo 'Запуск: ./check.sh prepare | ./check.sh | ./check.sh verify АРХИВ... [--student Фамилия]'
 }
@@ -50,7 +57,7 @@ read_card() {
         elif keys == ["group","nonce","student"] and (.student | clean) and (.group | clean)
         then ["old", .student, .nonce, .group]
         else error("Некорректная фамилия или карточка") end | @tsv
-    ' < "$1") || die 'Проверьте фамилию в карточке.'
+    ' < "$1") || step_failed "$?" 'Проверка карточки' 'Проверьте состояние Docker и фамилию в карточке.'
     IFS=$'\t' read -r version student nonce old_group <<< "$row"
     identity=$student
     if [[ $version == old ]]; then
@@ -63,18 +70,29 @@ read_card() {
 
 prepare() {
     local card="$results/card.json"
-    if [[ -f $card ]]; then read_card "$card"; else version=new_card; fi
+    if [[ -f $card ]]; then
+        echo 'Проверяю сохранённую карточку…' >&2
+        read_card "$card"
+    else
+        version=new_card
+    fi
     if [[ $version != new ]]; then
         read -r -p 'Фамилия: ' student
+        echo 'Создаю карточку в Docker…' >&2
+        # jq -n получает данные через аргументы и не должен читать терминал.
         in_image jq -n --arg s "$student" --arg n "$(random_hex 16)" \
-            '{surname:$s, nonce:$n}' > "$work/card.json"
+            '{surname:$s, nonce:$n}' < /dev/null > "$work/card.json" \
+            || step_failed "$?" 'Создание карточки' 'Проверьте состояние Docker.'
+        echo 'Проверяю карточку…' >&2
         read_card "$work/card.json"
         mv -- "$work/card.json" "$card"
     fi
-    (cd "$root" && docker compose exec -T web sh -ec '
+    echo 'Создаю страницу билета в контейнере web…' >&2
+    (cd "$root" && timeout 30s docker compose exec -T web sh -ec '
         cd /srv/www; mkdir -p tickets
         if [ ! -s "tickets/$1" ]; then printf "Ticket %s: %s\n" "$1" "$2" > "tickets/$1"; fi
-    ' sh "$tag" "$(random_hex 8)")
+    ' sh "$tag" "$(random_hex 8)" < /dev/null) \
+        || step_failed "$?" 'Создание страницы билета' 'Запустите docker compose ps и проверьте, что служба web в состоянии Up.'
     printf 'http://b-%s.catalog.lab.test:8000/tickets/%s\n' "$tag" "$tag" > "$results/url.txt"
     echo "$student. Билет $tag. Адрес сохранён в s8-results/url.txt."
 }
