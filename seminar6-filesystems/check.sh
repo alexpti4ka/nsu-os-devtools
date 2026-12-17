@@ -5,7 +5,7 @@
 # собирает именной архив s6-filesys-<Фамилия>-<хеш>.tar.gz для отправки преподавателю.
 
 set -u
-cd "$(dirname \"$0\")" || exit 1
+cd -- "$(dirname -- "$0")" || exit 1
 
 RESULTS_DIR="s6-results"
 ARCHIVE_PREFIX="s6-filesys"
