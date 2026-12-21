@@ -256,7 +256,9 @@ request_id,backend,latency_ms,status
 lab1-results/
 ├── build/               # результаты `make` (libcommon.a, backend, balancer, loadgen)
 ├── results/             # result.csv от loadgen
-├── Dockerfile*          # три Dockerfile (backend, balancer, loadgen)
+├── Dockerfile.backend   # Dockerfile backend
+├── Dockerfile.balancer  # Dockerfile balancer
+├── Dockerfile.loadgen   # Dockerfile loadgen
 ├── compose.yaml
 ├── check-output.txt     # вывод ./check.sh
 └── answers.txt          # ответы на персонализированные вопросы
@@ -271,7 +273,10 @@ lab1-results/
 # 4. Сохраните результаты:
 mkdir -p lab1-results/build lab1-results/results
 cp build/lib/libcommon.a apps/backend/backend apps/balancer/balancer apps/loadgen/loadgen lab1-results/build/
-cp apps/backend/Dockerfile apps/balancer/Dockerfile apps/loadgen/Dockerfile compose.yaml lab1-results/
+cp apps/backend/Dockerfile lab1-results/Dockerfile.backend
+cp apps/balancer/Dockerfile lab1-results/Dockerfile.balancer
+cp apps/loadgen/Dockerfile lab1-results/Dockerfile.loadgen
+cp compose.yaml lab1-results/
 cp results/result.csv lab1-results/results/ 2>/dev/null || true
 ```
 

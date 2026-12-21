@@ -130,7 +130,7 @@ pack() {
     head -c "$((max_capture+1))" "$results/traffic.pcap" > "$work/s8-results/traffic.pcap"
     check_capture "$work/s8-results/traffic.pcap" "${mac,,}" "$port" "${receipt,,}" "${diagnosis^^}" >/dev/null
     in_image jq -n --arg m "${mac,,}" --arg p "$port" --arg r "${receipt,,}" --arg d "${diagnosis^^}" \
-        '{gateway_mac:$m, client_port:$p, receipt:$r, diagnosis:$d}' > "$work/s8-results/answers.json"
+        '{gateway_mac:$m, client_port:$p, receipt:$r, diagnosis:$d}' < /dev/null > "$work/s8-results/answers.json"
     archive="s8-networks-$student-$tag.tar.gz"
     tar -C "$work" -czf "$work/archive.tar.gz" "${members[@]}"
     mv -- "$work/s8-results/answers.json" "$results/answers.json"
